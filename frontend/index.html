@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>G0015 – KEY CHAIN | Dependency Vault Puzzle</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/main.css" />
+    <link rel="stylesheet" href="./css/menu.css" />
+    <link rel="stylesheet" href="./css/animations.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body data-page="menu">
+    <canvas id="ambientBgCanvas" class="ambient-bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="menu-shell">
+      <div class="menu-container">
+        <header class="top-nav glass-panel">
+          <div class="brand-mark">
+            <img src="./assets/icons/key-amber.svg" alt="" />
+            <div>
+              <div class="brand-title">G0015 • KEY CHAIN</div>
+              <div class="brand-sub">Every Key Has a Secret. Every Lock Has an Order.</div>
+            </div>
+          </div>
+
+          <nav class="nav-actions" aria-label="Primary Navigation">
+            <span id="connectionStatus" class="status-pill offline">
+              <span class="dot"></span>
+              <span>Checking Network…</span>
+            </span>
+            <a class="btn btn-ghost" href="./pages/leaderboard.html">Leaderboard</a>
+            <a class="btn btn-ghost" href="./pages/profile.html">Profile</a>
+          </nav>
+        </header>
+
+        <main class="hero-grid">
+          <section class="hero-card glass-panel">
+            <div>
+              <div class="hero-logo-wrap">
+                <div class="hero-emblem">
+                  <img src="./assets/sprites/keykeeper-badge.svg" alt="KEYKEEPER Explorer" />
+                </div>
+                <div>
+                  <h1 class="game-logo-text">KEY CHAIN</h1>
+                  <p class="tagline">
+                    Navigate five ancient-futuristic vaults as KEYKEEPER. Trace glowing circuit dependencies, unlock mechanisms in sequence, and escape before lockdown.
+                  </p>
+                </div>
+              </div>
+
+              <div class="chain-preview" style="margin-top: 18px" aria-label="Core Mechanic Example">
+                <span class="chain-chip key">Key A</span>
+                <span class="chain-arrow">→</span>
+                <span class="chain-chip lock">Lock A</span>
+                <span class="chain-arrow">→</span>
+                <span class="chain-chip key">Key B</span>
+                <span class="chain-arrow">→</span>
+                <span class="chain-chip lock">Energy Bridge</span>
+                <span class="chain-arrow">→</span>
+                <span class="chain-chip exit">Exit</span>
+              </div>
+            </div>
+
+            <div class="hero-cta-row">
+              <button id="playBtn" type="button" class="btn btn-primary" style="flex: 1; min-width: 170px">
+                Enter Vault
+              </button>
+              <button id="howToPlayBtn" type="button" class="btn btn-ghost">
+                How to Play
+              </button>
+              <button id="settingsBtn" type="button" class="btn btn-ghost">
+                Settings
+              </button>
+            </div>
+          </section>
+
+          <aside class="summary-card glass-panel" aria-label="Explorer Summary">
+            <div class="profile-header">
+              <div class="avatar-badge">
+                <img src="./assets/sprites/keykeeper-badge.svg" alt="" />
+              </div>
+              <div>
+                <h2 id="playerNameLabel" style="font-size: 1.15rem">Guest Explorer</h2>
+                <p id="playerModeLabel" style="font-size: 0.82rem; color: var(--text-secondary)">
+                  Local Vault Profile
+                </p>
+              </div>
+            </div>
+
+            <div class="stats-row tabular">
+              <div class="stat-box">
+                <div id="bestScoreStat" class="stat-value">0</div>
+                <div class="stat-label">Total Score</div>
+              </div>
+              <div class="stat-box">
+                <div id="levelsClearedStat" class="stat-value">0/5</div>
+                <div class="stat-label">Vaults Cleared</div>
+              </div>
+              <div class="stat-box">
+                <div id="highestLevelStat" class="stat-value">L1</div>
+                <div class="stat-label">Unlocked</div>
+              </div>
+            </div>
+
+            <div class="audio-quick-row">
+              <button id="toggleSfxBtn" type="button" class="btn btn-ghost">SFX: On</button>
+              <button id="toggleMusicBtn" type="button" class="btn btn-ghost">Music: On</button>
+            </div>
+          </aside>
+        </main>
+
+        <section class="levels-panel glass-panel" aria-label="Level Selection">
+          <div class="section-header">
+            <h2>Select Vault Sector</h2>
+            <span style="font-size: 0.84rem; color: var(--text-secondary)">
+              5 Handcrafted Levels • Easy → Hard
+            </span>
+          </div>
+          <div id="levelsGrid" class="levels-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="howToPlayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <div class="modal-dialog glass-panel">
+        <div class="modal-header">
+          <h2 id="howTitle">How to Play KEY CHAIN</h2>
+          <button type="button" class="btn btn-ghost" data-close-modal style="min-height: 36px; padding: 6px 12px">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <ul class="guide-list">
+            <li class="guide-item">
+              <img src="./assets/icons/key-amber.svg" alt="" />
+              <div>
+                <strong>Follow the Dependency Order:</strong> Gold keys glow cyan when ready. Collecting a key out of sequence triggers a security shock and penalty.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/lock-magenta.svg" alt="" />
+              <div>
+                <strong>Unlock Mechanisms:</strong> Bring required keys to Locks, Power Nodes, and Terminals to slide open vault gates and energize bridges.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/hazard-coral.svg" alt="" />
+              <div>
+                <strong>Read Hazards:</strong> Time moving lasers, rotating beams, collapsing floor tiles, and patrolling sentinels before moving.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/shield-cyan.svg" alt="" />
+              <div>
+                <strong>Controls:</strong> Move with <code>WASD</code> / <code>Arrow Keys</code> (hold <code>Shift</code> to sprint), or use the on-screen touch joystick and Sprint button on mobile.
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-dialog glass-panel">
+        <div class="modal-header">
+          <h2 id="settingsTitle">Vault Settings</h2>
+          <button type="button" class="btn btn-ghost" data-close-modal style="min-height: 36px; padding: 6px 12px">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <button id="modalSfxToggle" type="button" class="btn btn-ghost">Sound Effects: On</button>
+          <button id="modalMusicToggle" type="button" class="btn btn-ghost">Vault Synth Music: On</button>
+          <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); width: 100%" />
+          <button id="resetLocalProgressBtn" type="button" class="btn btn-danger">
+            Reset Local Guest Progress
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

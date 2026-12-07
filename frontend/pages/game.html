@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Play – KEY CHAIN (G0015)</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/game.css" />
+    <link rel="stylesheet" href="../css/hud.css" />
+    <link rel="stylesheet" href="../css/animations.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" defer></script>
+  </head>
+  <body class="game-page" data-page="game">
+    <div class="game-shell">
+      <!-- Desktop Left Rail: Dependency Visualizer -->
+      <aside class="side-rail side-rail-left" aria-label="Dependency Visualizer">
+        <div class="rail-card glass-panel">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h3>Dependency Chain</h3>
+            <span style="font-size: 0.72rem; color: var(--cyan-active)">Live</span>
+          </div>
+          <div id="desktopDepPanel"></div>
+        </div>
+      </aside>
+
+      <!-- Center 9:16 Gameplay Stage -->
+      <main class="stage-wrapper" aria-label="Key Chain Game Stage">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- In-Game HUD -->
+        <header class="hud-top">
+          <div class="hud-bar">
+            <div class="hud-level-info">
+              <div id="hudLevelTitle" class="hud-level-title">L1: The First Key</div>
+              <div id="hudDifficulty" class="hud-diff">Easy • Ancient Beginner Vault</div>
+            </div>
+            <div class="hud-metrics">
+              <div id="hudHealth" class="hud-health" aria-label="Suit integrity"></div>
+              <div id="hudTimer" class="hud-chip timer tabular">1:30</div>
+              <div id="hudScore" class="hud-chip score tabular">0</div>
+              <button
+                id="hudPauseBtn"
+                type="button"
+                class="hud-pause-btn"
+                aria-label="Pause Game"
+              >
+                ❚❚
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-subbar">
+            <div id="hudInventory" class="inventory-strip" aria-label="Key Inventory"></div>
+            <button
+              id="depToggleBtn"
+              type="button"
+              class="dep-toggle-btn"
+              aria-expanded="false"
+              aria-controls="mobileDepDrawer"
+            >
+              Chain Map ▾
+            </button>
+          </div>
+
+          <div id="mobileDepDrawer" class="dep-drawer"></div>
+        </header>
+
+        <div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
+        <div id="tutorialBanner" class="tutorial-banner" style="display: none"></div>
+
+        <!-- Touch Controls -->
+        <div class="mobile-controls" aria-label="Mobile Controls">
+          <div id="joystickZone" class="joystick-zone" role="application" aria-label="Movement Joystick">
+            <div id="joystickKnob" class="joystick-knob"></div>
+          </div>
+          <div class="touch-action-group">
+            <button id="sprintBtn" type="button" class="sprint-btn" aria-label="Hold to Sprint">
+              SPRINT
+            </button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <section id="pauseOverlay" class="stage-overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+          <div class="overlay-card">
+            <h2 class="overlay-title">Vault Paused</h2>
+            <p style="font-size: 0.85rem; color: var(--text-secondary)">
+              Timer suspended. Plan your next dependency step.
+            </p>
+            <div class="overlay-actions">
+              <button id="resumeBtn" type="button" class="btn btn-primary">Resume</button>
+              <button id="pauseRestartBtn" type="button" class="btn btn-ghost">Restart Level</button>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                <button id="pauseSfxBtn" type="button" class="btn btn-ghost">SFX: On</button>
+                <button id="pauseMusicBtn" type="button" class="btn btn-ghost">Music: On</button>
+              </div>
+              <button id="pauseMenuBtn" type="button" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Victory Overlay -->
+        <section id="victoryOverlay" class="stage-overlay" role="dialog" aria-modal="true" aria-label="Level Complete">
+          <div class="overlay-card">
+            <h2 id="victoryTitle" class="overlay-title victory">Level Cleared</h2>
+            <p id="victorySubtitle" style="font-size: 0.86rem; color: var(--text-secondary)"></p>
+            <div id="victoryStars" class="stars-row" aria-label="Stars Earned">
+              <span class="star-slot">★</span>
+              <span class="star-slot">★</span>
+              <span class="star-slot">★</span>
+            </div>
+            <div class="result-metrics tabular">
+              <div class="metric-cell">
+                <div id="victoryScore" class="metric-val">0</div>
+                <div class="metric-lbl">Score</div>
+              </div>
+              <div class="metric-cell">
+                <div id="victoryTime" class="metric-val">0:00</div>
+                <div class="metric-lbl">Clear Time</div>
+              </div>
+              <div class="metric-cell" style="grid-column: span 2">
+                <div id="victoryKeys" class="metric-val">0</div>
+                <div class="metric-lbl">Keys Collected</div>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="victoryNextBtn" type="button" class="btn btn-primary">Next Level</button>
+              <button id="victoryReplayBtn" type="button" class="btn btn-ghost">Replay Level</button>
+              <button id="victoryMenuBtn" type="button" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="gameOverOverlay" class="stage-overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+          <div class="overlay-card">
+            <h2 class="overlay-title defeat">Vault Lockdown</h2>
+            <p id="gameOverReason" style="font-size: 0.88rem; color: var(--text-secondary)"></p>
+            <div class="metric-cell tabular">
+              <div id="gameOverScore" class="metric-val">0</div>
+              <div class="metric-lbl">Score Reached</div>
+            </div>
+            <div class="overlay-actions">
+              <button id="gameOverRestartBtn" type="button" class="btn btn-amber">Retry Level</button>
+              <button id="gameOverMenuBtn" type="button" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Desktop Right Rail: Controls & Color Legend -->
+      <aside class="side-rail side-rail-right" aria-label="Vault Guide">
+        <div class="rail-card glass-panel">
+          <h3>Controls</h3>
+          <p style="font-size: 0.82rem; color: var(--text-secondary)">
+            Move: <strong>WASD</strong> or <strong>Arrow Keys</strong><br />
+            Sprint: Hold <strong>Shift</strong><br />
+            Pause: <strong>Esc</strong> or <strong>P</strong>
+          </p>
+        </div>
+        <div class="rail-card glass-panel">
+          <h3>Signal Legend</h3>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--text-secondary)">
+            <span><strong style="color: var(--gold-highlight)">Amber:</strong> Collectible Key</span>
+            <span><strong style="color: var(--cyan-active)">Cyan:</strong> Available Node / Active Path Wheel</span>
+            <span><strong style="color: var(--magenta-locked)">Magenta:</strong> Dependency Locked</span>
+            <span><strong style="color: var(--emerald-unlocked)">Emerald:</strong> Unlocked / Exit Ready</span>
+            <span><strong style="color: var(--coral-hazard)">Coral:</strong> Security Hazard</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="../js/app.js"></script>
+  </body>
+</html>
