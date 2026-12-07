@@ -1,0 +1,291 @@
+/* ============================================================
+   G0015 - KEY CHAIN | In-Game HUD & Dependency Visualizer
+   ============================================================ */
+
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 16;
+  padding: 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 11, 28, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.hud-level-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hud-level-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-diff {
+  font-size: 0.68rem;
+  color: var(--cyan-active);
+  font-weight: 600;
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(17, 24, 54, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.hud-chip.timer.low {
+  color: var(--coral-hazard);
+  border-color: rgba(255, 77, 109, 0.55);
+}
+
+.hud-chip.score {
+  color: var(--gold-highlight);
+}
+
+.hud-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.shield-pip {
+  width: 9px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--cyan-active);
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.55);
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+
+.shield-pip.lost {
+  background: rgba(255, 77, 109, 0.28);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.hud-pause-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(17, 24, 54, 0.9);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Inventory + Compact Dependency Toggle */
+.hud-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.inventory-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 11, 28, 0.76);
+  border: 1px solid rgba(255, 179, 0, 0.22);
+  font-size: 0.74rem;
+}
+
+.inv-key-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 179, 0, 0.16);
+  border: 1px solid rgba(255, 179, 0, 0.5);
+  color: var(--gold-highlight);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.dep-toggle-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(11, 18, 42, 0.86);
+  color: var(--cyan-active);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Expandable Mobile / Overlay Dependency Panel */
+.dep-drawer {
+  border-radius: var(--radius-md);
+  background: rgba(8, 13, 33, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  padding: 9px 10px;
+  pointer-events: auto;
+  display: none;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.dep-drawer.open {
+  display: block;
+}
+
+/* Dependency Chain Visualizer Nodes */
+.dep-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dep-branch-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dep-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.dep-node.state-hidden {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-muted);
+}
+
+.dep-node.state-locked {
+  background: rgba(224, 64, 251, 0.12);
+  border-color: rgba(224, 64, 251, 0.42);
+  color: #f3a8ff;
+}
+
+.dep-node.state-available {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.65);
+  color: var(--cyan-active);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.22);
+}
+
+.dep-node.state-completed {
+  background: rgba(0, 230, 118, 0.14);
+  border-color: rgba(0, 230, 118, 0.55);
+  color: var(--emerald-unlocked);
+}
+
+.dep-node.highlight-blocker {
+  border-color: var(--coral-hazard);
+  box-shadow: 0 0 12px rgba(255, 77, 109, 0.48);
+}
+
+.dep-connector {
+  font-size: 0.75rem;
+  color: var(--cyan-active);
+  opacity: 0.7;
+}
+
+/* Gameplay Toast Banner */
+.hud-toast {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 20;
+  max-width: 90%;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 17, 40, 0.94);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 220ms var(--ease-out);
+}
+
+.hud-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hud-toast.warn {
+  border-color: rgba(255, 77, 109, 0.65);
+  color: #ffd0da;
+}
+
+.hud-toast.good {
+  border-color: rgba(0, 230, 118, 0.65);
+  color: #baffde;
+}
+
+.tutorial-banner {
+  position: absolute;
+  bottom: 132px;
+  left: 14px;
+  right: 14px;
+  z-index: 15;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 16, 38, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  text-align: center;
+  pointer-events: none;
+}
